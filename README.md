@@ -5,11 +5,11 @@
 
 | Слой | Реализация |
 |------|-----------|
-| Оркестрация | **LangGraph** (retrieve → grade → rewrite-петля с лимитом → generate) |
+| Конвейер | **линейный** RAG: retrieve → rerank → generate |
 | Конвертация | **Docling** (PDF/DOCX → Markdown, OCR сканов автоматически) |
 | Очистка | **оконная чистилка** на `gpt-5.4-nano` (ProxyAPI), без перевода |
 | Чанкинг | по абзацам, с метаданными из структуры Markdown (`section_path`) |
-| LLM RAG-графа | **T-pro-it-2.1** (OpenAI-совместимый эндпоинт + Bearer) |
+| Генерация (LLM) | **T-pro-it-2.1** (OpenAI-совместимый эндпоинт + Bearer) |
 | Эмбеддинги | **text-embedding-3-large** (ProxyAPI), dim 3072 |
 | Хранилище | **ChromaDB** (dense, исходный текст) + **BM25** (стеммированное поле, EN) |
 | Поиск | гибрид dense + BM25, слияние **RRF** |
@@ -28,12 +28,10 @@ flowchart TB
         D --> E[(Chroma dense — исходный текст)]
         D --> F[(BM25 — стемминг EN)]
     end
-    subgraph rag [LangGraph RAG]
+    subgraph rag [Линейный RAG]
         Q[Вопрос] --> R[Hybrid retrieve + RRF]
         R --> RR[Remote reranker]
-        RR --> GR[Grade T-pro]
-        GR -->|irrelevant + есть лимит| RW[Rewrite] --> R
-        GR -->|relevant / лимит исчерпан| GEN[Generate T-pro]
+        RR --> GEN[Generate T-pro]
     end
     E --> R
     F --> R
@@ -103,7 +101,7 @@ src/domain_rag/
   text/         # нормализация/стемминг для BM25
   indexing/     # чанкинг по абзацам, Chroma + BM25
   retrieval/    # гибрид RRF + удалённый реранк
-  graph/        # LangGraph (retrieve→grade→rewrite→generate)
+  rag.py        # линейный пайплайн retrieve → generate
   cli.py        # команды Typer
 docs/           # архитектурный план рефакторинга и план по коммитам
 ```

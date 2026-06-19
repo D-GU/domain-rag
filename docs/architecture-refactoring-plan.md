@@ -52,7 +52,7 @@ flowchart TB
 
 | Компонент | Было | Станет |
 |-----------|------|--------|
-| LLM RAG-графа (grade / generate / rewrite) | `ChatOllama` qwen3:8b (локально) | `ChatOpenAI` → `T-pro-it-2.1` на `BASE_URL`, авторизация `BEARER_TOKEN` |
+| LLM генерации (линейный RAG; ранее grade/rewrite) | `ChatOllama` qwen3:8b (локально) | `ChatOpenAI` → `T-pro-it-2.1` на `BASE_URL`, авторизация `BEARER_TOKEN` |
 | LLM очистки текста | rule-based + qwen3 (локально) | `ChatOpenAI` → `gpt-5.4-nano` (ProxyAPI) |
 | Vision / подписи к рисункам | `qwen2.5-vl` + `image_captioner` | **удаляется** (стек текстовый) |
 | Эмбеддинги | `HuggingFaceEmbeddings` E5 (локально, CPU) | `OpenAIEmbeddings` → `text-embedding-3-large` (ProxyAPI) |
@@ -87,8 +87,8 @@ src/domain_rag/
   retrieval/
     hybrid.py            # dense + BM25 (+ нормализация запроса) + RRF
     reranker.py          # делегирует в clients/reranker
-  graph/
-    nodes.py, agent.py, state.py   # узлы используют clients/llm
+  rag.py                 # линейный пайплайн retrieve → generate (см. docs/remove-agentic-plan.md)
+  # graph/ — УДАЛЕНО: agentic-граф заменён линейным rag.py
   # evaluation/ — ВРЕМЕННО УДАЛЕНО (RAGAS будет введён позже)
   cli.py
 ```
@@ -196,10 +196,11 @@ CLEAN_OPENAI_MODEL=gpt-5.4-nano             # LLM для очистки текс
 - Fallback: при недоступности эндпоинта — вернуть исходный порядок RRF (с логом-предупреждением),
   чтобы пайплайн не падал целиком.
 
-### 6.8 Граф LangGraph (`graph/`)
-- Структура графа не меняется (`retrieve → grade → rewrite-loop → generate`).
-- Все узлы получают LLM из `clients/llm` (T-pro). `get_vision_llm` удаляется.
-- Желательно ограничить число итераций rewrite (например, max 1–2), чтобы не зациклиться.
+### 6.8 Конвейер генерации (`rag.py`) — заменил LangGraph
+- Agentic-граф (`retrieve → grade → rewrite-loop → generate`) **удалён** — см.
+  `docs/remove-agentic-plan.md`.
+- Теперь линейный `answer_question`: `hybrid_retrieve` → сборка контекста → генерация на
+  `clients/llm.get_rag_llm` (T-pro). Один вызов LLM на запрос, без grade/rewrite.
 
 ### 6.9 Эмбеддинги (`clients/embeddings.py`)
 - `OpenAIEmbeddings(model="text-embedding-3-large", api_key=..., base_url=EMBED_OPENAI_BASE_URL)`.
