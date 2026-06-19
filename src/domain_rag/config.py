@@ -96,7 +96,6 @@ class RerankerSettings(BaseSettings):
 
 class RagSettings(BaseSettings):
     temperature: float = 0.1
-    max_rewrites: int = 1
 
 
 class AppSettings(BaseSettings):
