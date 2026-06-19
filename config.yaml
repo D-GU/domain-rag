@@ -1,24 +1,23 @@
-# Copy to config.local.yaml and override paths/secrets as needed.
+# Несекретные настройки конвейера.
+# Эндпоинты, ключи и имена моделей задаются через .env (см. .env.example).
+# Для локальных переопределений создайте config.local.yaml.
 
 paths:
   raw_documents: data/raw
   markdown: data/markdown
   processed: data/processed
-  images: data/images
   chroma: data/chroma
   bm25_index: data/bm25
   benchmark: data/benchmark/qa_pairs.jsonl
 
-ollama:
-  base_url: http://localhost:11434
-  llm_model: qwen3:8b
-  vision_model: qwen2.5-vl:7b
+cleaner:
+  temperature: 0.0
+  window_size: 6000      # символов на окно очистки
+  overlap: 800           # перекрытие окон как read-only контекст
 
-embeddings:
-  model_id: intfloat/multilingual-e5-base
-  # Must align tokenizer with HybridChunker (same model family)
-  chunk_max_tokens: 512
-  chunk_merge_peers: true
+chunking:
+  max_tokens: 512        # мягкий лимит размера чанка
+  min_chars: 200         # мелкие абзацы склеиваются до этого минимума
 
 retrieval:
   dense_k: 20
@@ -27,11 +26,11 @@ retrieval:
   rrf_k: 60
 
 reranker:
-  model_id: BAAI/bge-reranker-v2-m3
-  top_n: 5
+  top_n: 5               # url/токен — из .env
 
 rag:
   temperature: 0.1
+  max_rewrites: 1        # ограничение цикла rewrite в графе
 
 evaluation:
   metrics:
