@@ -14,7 +14,6 @@
 | Хранилище | **ChromaDB** (dense, исходный текст) + **BM25** (стеммированное поле, EN) |
 | Поиск | гибрид dense + BM25, слияние **RRF** |
 | Реранкер | **удалённый** `/v1/rerank` (с graceful fallback к порядку RRF) |
-| Оценка | **RAGAS** (judge = T-pro, embeddings = ProxyAPI) |
 
 ## Архитектура
 
@@ -85,10 +84,9 @@ domain-rag index
 
 # 3. Вопрос
 domain-rag query "What sets the limiting current density at an ion-exchange membrane?"
-
-# 4. Оценка RAGAS на бенчмарке
-domain-rag evaluate --benchmark data/benchmark/qa_pairs.jsonl
 ```
+
+> Оценка качества (RAGAS) временно убрана и будет введена позже.
 
 Полный прогон одной командой:
 
@@ -106,7 +104,6 @@ src/domain_rag/
   indexing/     # чанкинг по абзацам, Chroma + BM25
   retrieval/    # гибрид RRF + удалённый реранк
   graph/        # LangGraph (retrieve→grade→rewrite→generate)
-  evaluation/   # RAGAS
   cli.py        # команды Typer
 docs/           # архитектурный план рефакторинга и план по коммитам
 ```
@@ -120,9 +117,5 @@ docs/           # архитектурный план рефакторинга �
 - **Стемминг** (английский Snowball) применяется ТОЛЬКО к BM25-полю; в Chroma и в генерацию
   идёт исходный текст.
 - **Реранкер** удалённый; при недоступности эндпоинта поиск деградирует до порядка RRF.
-
-## Известные ограничения
-
-- `evaluate` требует совместимых версий `ragas`/`langchain-community` (текущая пара даёт
-  ошибку импорта `ChatVertexAI`) и валидного бенчмарка под англоязычный корпус — текущий
-  `qa_pairs.jsonl` устарел (русский) и содержит невалидный JSON.
+- **Оценка (RAGAS)** временно удалена из кода; будет введена позже вместе с новым
+  бенчмарком под англоязычный корпус.

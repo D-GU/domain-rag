@@ -71,6 +71,8 @@
 ### C13 — `refactor(evaluation): remote judge + fix benchmark loader`
 - RAGAS: judge=remote LLM, embeddings=ProxyAPI.
 - Загрузчик бенчмарка: поддержать и JSON-массив, и построчный JSONL.
+- **Откат:** впоследствии RAGAS полностью удалён (отдельный коммит `chore: remove RAGAS`),
+  будет введён позже вместе с новым англоязычным бенчмарком.
 
 ### C14 — `docs(readme): update for remote architecture`
 - Обновить `README.md`: новый поток, удалённые модели, переменные `.env`, команды запуска.

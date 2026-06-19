@@ -89,8 +89,7 @@ src/domain_rag/
     reranker.py          # делегирует в clients/reranker
   graph/
     nodes.py, agent.py, state.py   # узлы используют clients/llm
-  evaluation/
-    ragas_eval.py        # judge=remote LLM, embeddings=ProxyAPI; фикс загрузчика бенчмарка
+  # evaluation/ — ВРЕМЕННО УДАЛЕНО (RAGAS будет введён позже)
   cli.py
 ```
 
@@ -209,11 +208,13 @@ CLEAN_OPENAI_MODEL=gpt-5.4-nano             # LLM для очистки текс
 - ⚠️ `base_url` должен быть `.../openai/v1` (без хвоста `/embeddings` — клиент сам добавит путь).
 - E5-префиксы `query:`/`passage:` **больше не нужны** (это специфично для E5) — убрать.
 
-### 6.10 Оценка RAGAS (`evaluation/ragas_eval.py`)
-- Judge LLM → удалённая T-pro; embeddings → ProxyAPI (через те же `clients`).
-- **Фикс загрузчика бенчмарка**: текущий `qa_pairs.jsonl` — это pretty-printed JSON-массив,
-  а `load_benchmark` читает построчно (упадёт). Сделать парсинг и массива, и построчного JSONL.
-- Учесть, что текущий бенчмарк на русском — для англоязычного корпуса понадобится новый набор QA.
+### 6.10 Оценка RAGAS — ВРЕМЕННО УДАЛЕНО
+Пакет `evaluation/`, зависимости `ragas`/`datasets`/`pandas`/`numpy` и команда `evaluate`
+убраны (см. отдельный коммит). Будут введены позже вместе с новым бенчмарком под
+англоязычный корпус. При возврате учесть:
+- judge LLM → удалённая T-pro, embeddings → ProxyAPI (через `clients`);
+- совместимые версии `ragas`/`langchain-community` (текущая пара ломала импорт `ChatVertexAI`);
+- загрузчик бенчмарка должен понимать и JSON-массив, и построчный JSONL.
 
 ## 7. Зависимости (`pyproject.toml`)
 

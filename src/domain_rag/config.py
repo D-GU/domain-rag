@@ -99,17 +99,6 @@ class RagSettings(BaseSettings):
     max_rewrites: int = 1
 
 
-class EvaluationSettings(BaseSettings):
-    metrics: list[str] = Field(
-        default_factory=lambda: [
-            "faithfulness",
-            "answer_relevancy",
-            "context_precision",
-            "context_recall",
-        ]
-    )
-
-
 class AppSettings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="DOMAIN_RAG_", extra="ignore")
 
@@ -122,7 +111,6 @@ class AppSettings(BaseSettings):
     retrieval: RetrievalSettings = Field(default_factory=RetrievalSettings)
     reranker: RerankerSettings = Field(default_factory=RerankerSettings)
     rag: RagSettings = Field(default_factory=RagSettings)
-    evaluation: EvaluationSettings = Field(default_factory=EvaluationSettings)
 
     @classmethod
     def load(cls) -> AppSettings:

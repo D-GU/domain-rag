@@ -1,8 +1,5 @@
-from pathlib import Path
-
 import typer
 from rich.console import Console
-from rich.table import Table
 
 from domain_rag.config import get_settings
 from domain_rag.graph.agent import ask
@@ -10,7 +7,7 @@ from domain_rag.indexing.indexer import build_hybrid_index
 from domain_rag.ingestion.cleaner import clean_and_persist
 from domain_rag.ingestion.converter import ingest_raw_corpus
 
-app = typer.Typer(help="Domain RAG — modular pipeline with Docling, hybrid retrieval, RAGAS")
+app = typer.Typer(help="Domain RAG — modular pipeline with Docling and hybrid retrieval")
 console = Console()
 
 
@@ -53,36 +50,6 @@ def query(question: str):
     console.print("\n[bold]Answer[/bold]")
     console.print(result["answer"])
     console.print("\n[dim]Retrieval grade:[/dim]", result.get("grade"))
-
-
-@app.command()
-def evaluate(
-    benchmark: Path | None = typer.Option(None, help="Path to qa_pairs.jsonl"),
-    output: Path = typer.Option(
-        Path("data/evaluation/ragas_results.csv"),
-        help="CSV output path",
-    ),
-):
-    """Evaluate RAG with RAGAS on your QA benchmark."""
-    from domain_rag.evaluation.ragas_eval import run_ragas_evaluation
-
-    settings = get_settings()
-    df = run_ragas_evaluation(
-        settings,
-        benchmark_path=benchmark,
-        output_csv=output,
-    )
-    table = Table(title="RAGAS metrics (mean)")
-    table.add_column("Metric")
-    table.add_column("Score")
-    for col in df.columns:
-        if col not in ("question", "answer", "contexts", "ground_truth", "reference"):
-            try:
-                table.add_row(col, f"{df[col].mean():.4f}")
-            except (TypeError, ValueError):
-                pass
-    console.print(table)
-    console.print(f"[green]Saved: {output}[/green]")
 
 
 @app.command()

@@ -31,10 +31,3 @@ reranker:
 rag:
   temperature: 0.1
   max_rewrites: 1        # ограничение цикла rewrite в графе
-
-evaluation:
-  metrics:
-    - faithfulness
-    - answer_relevancy
-    - context_precision
-    - context_recall
