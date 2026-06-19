@@ -1,0 +1,40 @@
+[project]
+name = "domain-rag"
+version = "0.1.0"
+description = "Modular agentic RAG with Docling, hybrid retrieval, and RAGAS evaluation"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "docling>=2.14.0",
+    "docling-core[chunking]>=2.14.0",
+    "langchain>=0.3.18",
+    "langchain-community>=0.3.17",
+    "langchain-chroma>=0.2.2",
+    "langchain-ollama>=0.3.0",
+    "langgraph>=0.2.60",
+    "chromadb>=0.6.3",
+    "rank-bm25>=0.2.2",
+    "sentence-transformers>=3.4.0",
+    "ragas>=0.2.14,<0.4",
+    "datasets>=3.2.0",
+    "pydantic-settings>=2.7.1",
+    "pyyaml>=6.0.2",
+    "typer>=0.15.1",
+    "rich>=13.9.4",
+    "httpx>=0.28.1",
+    "pillow>=11.1.0",
+    "transformers>=4.48.0",
+    "torch>=2.5.0",
+    "pandas>=2.2.3",
+    "numpy>=2.2.0",
+]
+
+[project.scripts]
+domain-rag = "domain_rag.cli:app"
+
+[build-system]
+requires = ["setuptools>=75.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

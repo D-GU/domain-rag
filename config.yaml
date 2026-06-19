@@ -1,0 +1,41 @@
+# Copy to config.local.yaml and override paths/secrets as needed.
+
+paths:
+  raw_documents: data/raw
+  markdown: data/markdown
+  processed: data/processed
+  images: data/images
+  chroma: data/chroma
+  bm25_index: data/bm25
+  benchmark: data/benchmark/qa_pairs.jsonl
+
+ollama:
+  base_url: http://localhost:11434
+  llm_model: qwen3:8b
+  vision_model: qwen2.5-vl:7b
+
+embeddings:
+  model_id: intfloat/multilingual-e5-base
+  # Must align tokenizer with HybridChunker (same model family)
+  chunk_max_tokens: 512
+  chunk_merge_peers: true
+
+retrieval:
+  dense_k: 20
+  bm25_k: 20
+  hybrid_top_k: 15
+  rrf_k: 60
+
+reranker:
+  model_id: BAAI/bge-reranker-v2-m3
+  top_n: 5
+
+rag:
+  temperature: 0.1
+
+evaluation:
+  metrics:
+    - faithfulness
+    - answer_relevancy
+    - context_precision
+    - context_recall
