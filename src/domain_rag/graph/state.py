@@ -11,4 +11,5 @@ class RAGState(TypedDict):
     context: str
     answer: str
     grade: str
+    rewrites: int
     messages: Annotated[list, add_messages]

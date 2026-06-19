@@ -4,9 +4,9 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 
+from domain_rag.clients.llm import get_rag_llm
 from domain_rag.config import AppSettings
 from domain_rag.graph.state import RAGState
-from domain_rag.llm import get_llm
 from domain_rag.retrieval.hybrid import hybrid_retrieve
 
 GENERATION_PROMPT = ChatPromptTemplate.from_messages(
@@ -46,7 +46,7 @@ def retrieve_node(state: RAGState, settings: AppSettings) -> dict:
 
 
 def grade_documents_node(state: RAGState, settings: AppSettings) -> dict:
-    llm = get_llm(settings)
+    llm = get_rag_llm(settings)
     chain = GRADER_PROMPT | llm | StrOutputParser()
     grade = chain.invoke(
         {"question": state["question"], "context": state.get("context", "")}
@@ -57,7 +57,7 @@ def grade_documents_node(state: RAGState, settings: AppSettings) -> dict:
 
 
 def generate_node(state: RAGState, settings: AppSettings) -> dict:
-    llm = get_llm(settings)
+    llm = get_rag_llm(settings)
     chain = GENERATION_PROMPT | llm | StrOutputParser()
     answer = chain.invoke(
         {"context": state.get("context", ""), "question": state["question"]}
@@ -69,7 +69,7 @@ def generate_node(state: RAGState, settings: AppSettings) -> dict:
 
 
 def rewrite_query_node(state: RAGState, settings: AppSettings) -> dict:
-    llm = get_llm(settings)
+    llm = get_rag_llm(settings)
     prompt = (
         "Rewrite this question to improve retrieval for a technical document corpus. "
         "Keep the same language. Output only the rewritten question.\n\n"
@@ -78,4 +78,7 @@ def rewrite_query_node(state: RAGState, settings: AppSettings) -> dict:
     rewritten = llm.invoke([HumanMessage(content=prompt)]).content
     if isinstance(rewritten, list):
         rewritten = str(rewritten)
-    return {"question": str(rewritten).strip()}
+    return {
+        "question": str(rewritten).strip(),
+        "rewrites": state.get("rewrites", 0) + 1,
+    }

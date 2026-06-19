@@ -14,13 +14,16 @@ from domain_rag.graph.nodes import (
 from domain_rag.graph.state import RAGState
 
 
-def _route_after_grade(state: RAGState) -> str:
+def _route_after_grade(state: RAGState, max_rewrites: int) -> str:
+    """relevant ИЛИ исчерпан лимит перезапросов -> generate, иначе rewrite."""
     if state.get("grade") == "relevant":
+        return "generate"
+    if state.get("rewrites", 0) >= max_rewrites:
         return "generate"
     return "rewrite"
 
 
-def  build_modular_rag_graph(settings: AppSettings):
+def build_modular_rag_graph(settings: AppSettings):
     """Modular / agentic RAG: retrieve → grade → (rewrite loop) → generate."""
     graph = StateGraph(RAGState)
 
@@ -33,7 +36,7 @@ def  build_modular_rag_graph(settings: AppSettings):
     graph.add_edge("retrieve", "grade")
     graph.add_conditional_edges(
         "grade",
-        _route_after_grade,
+        partial(_route_after_grade, max_rewrites=settings.rag.max_rewrites),
         {"generate": "generate", "rewrite": "rewrite"},
     )
     graph.add_edge("rewrite", "retrieve")
@@ -45,7 +48,7 @@ def  build_modular_rag_graph(settings: AppSettings):
 def ask(question: str, settings: AppSettings | None = None) -> dict:
     settings = settings or AppSettings.load()
     app = build_modular_rag_graph(settings)
-    result = app.invoke({"question": question, "messages": []})
+    result = app.invoke({"question": question, "messages": [], "rewrites": 0})
     return {
         "question": question,
         "answer": result.get("answer", ""),
