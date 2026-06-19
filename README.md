@@ -1,139 +1,128 @@
 # Domain RAG
 
-Modular **agentic RAG** pipeline for a specific technical domain, built with:
+Модульный **агентный RAG** по узкой технической области (электромембранные процессы),
+работающий на **удалённых моделях** (без локальных LLM).
 
-| Layer | Choice |
-|--------|--------|
-| Orchestration | **LangGraph** (retrieve → grade → rewrite loop → generate) |
-| Conversion / chunking | **Docling** (PDF/DOCX → MD, **HybridChunker**) |
-| LLM | **qwen3:8b** (Ollama) |
-| Vision (figures) | **qwen2.5-vl:7b** (Ollama) |
-| Vector store | **ChromaDB** |
-| Retrieval | **Hybrid** dense (E5) + **BM25**, fused with **RRF** |
-| Reranker | Local **cross-encoder** (`BAAI/bge-reranker-v2-m3`) |
-| Evaluation | **RAGAS** on your `qa_pairs.jsonl` benchmark |
+| Слой | Реализация |
+|------|-----------|
+| Оркестрация | **LangGraph** (retrieve → grade → rewrite-петля с лимитом → generate) |
+| Конвертация | **Docling** (PDF/DOCX → Markdown, OCR сканов автоматически) |
+| Очистка | **оконная чистилка** на `gpt-5.4-nano` (ProxyAPI), без перевода |
+| Чанкинг | по абзацам, с метаданными из структуры Markdown (`section_path`) |
+| LLM RAG-графа | **T-pro-it-2.1** (OpenAI-совместимый эндпоинт + Bearer) |
+| Эмбеддинги | **text-embedding-3-large** (ProxyAPI), dim 3072 |
+| Хранилище | **ChromaDB** (dense, исходный текст) + **BM25** (стеммированное поле, EN) |
+| Поиск | гибрид dense + BM25, слияние **RRF** |
+| Реранкер | **удалённый** `/v1/rerank` (с graceful fallback к порядку RRF) |
+| Оценка | **RAGAS** (judge = T-pro, embeddings = ProxyAPI) |
 
-## Architecture
+## Архитектура
 
 ```mermaid
 flowchart TB
-    subgraph ingest [Ingestion agents]
+    subgraph ingest [Ингест]
         A[PDF/DOCX] --> B[Docling → Markdown]
-        B --> C[Clean agent qwen3]
-        B --> D[VL captions qwen2.5-vl]
-        D --> C
+        B --> C[Оконная чистка gpt-5.4-nano]
     end
-    subgraph index [Indexing]
-        C --> E[HybridChunker]
-        E --> F[Chroma dense]
-        E --> G[BM25 sparse]
+    subgraph index [Индексация]
+        C --> D[Чанкер по абзацам + метаданные]
+        D --> E[(Chroma dense — исходный текст)]
+        D --> F[(BM25 — стемминг EN)]
     end
-    subgraph rag [LangGraph modular RAG]
-        Q[Question] --> R[Hybrid retrieve + rerank]
-        R --> GR[Grade context]
-        GR -->|irrelevant| RW[Rewrite query]
-        RW --> R
-        GR -->|relevant| GEN[Generate qwen3]
+    subgraph rag [LangGraph RAG]
+        Q[Вопрос] --> R[Hybrid retrieve + RRF]
+        R --> RR[Remote reranker]
+        RR --> GR[Grade T-pro]
+        GR -->|irrelevant + есть лимит| RW[Rewrite] --> R
+        GR -->|relevant / лимит исчерпан| GEN[Generate T-pro]
     end
+    E --> R
     F --> R
-    G --> R
 ```
 
-## Quick start
-
-### 1. Prerequisites
-
-- Python 3.10+
-- [Ollama](https://ollama.com) with models pulled:
+## Установка
 
 ```bash
-ollama pull qwen3:8b
-ollama pull qwen2.5-vl:7b
-```
-
-### 2. Install
-
-```bash
-cd /Users/forest/Developer/domain-rag
 python -m venv .venv
 source .venv/bin/activate
 pip install -e .
 ```
 
-First run downloads embedding + reranker weights (~1–2 GB).
+## Конфигурация
 
-### 3. Add documents and benchmark
-
-```bash
-# Put PDF/DOCX files here
-cp /path/to/your/*.pdf data/raw/
-
-# Your QA benchmark (JSONL, one object per line)
-cp ~/qa_pairs.jsonl data/benchmark/qa_pairs.jsonl
-```
-
-Benchmark format (matches your existing file):
-
-```json
-{
-  "document_id": "my_paper",
-  "question": "...",
-  "ground_truth": "...",
-  "reference_contexts": ["..."]
-}
-```
-
-### 4. Run pipeline
+Секреты и эндпоинты — в `.env` (в git не коммитится). Скопируйте шаблон и заполните:
 
 ```bash
-# Convert, clean, caption images, chunk, index
-domain-rag ingest
+cp .env.example .env
+```
+
+```
+# Базовая модель (RAG-граф) + реранкер — один публичный хост, Bearer-авторизация
+MODEL=T-pro-it-2.1-Q4_K_M
+BASE_URL=http://HOST:8080
+RERANKER_URL=http://HOST:8081/v1/rerank
+BEARER_TOKEN=...
+
+# ProxyAPI (OpenAI-совместимый): общий ключ для эмбеддера и чистки
+EMBED_OPENAI_API_KEY=sk-...
+EMBED_OPENAI_BASE_URL=https://api.proxyapi.ru/openai/v1
+EMBED_OPENAI_MODEL=text-embedding-3-large   # эмбеддер
+CLEAN_OPENAI_MODEL=gpt-5.4-nano             # LLM очистки
+```
+
+Несекретные настройки (размеры поиска, окна чистки, чанкинг) — в `config.yaml`
+(или `config.local.yaml` для локальных переопределений).
+
+## Запуск
+
+```bash
+# 1. Положить PDF/DOCX в data/raw/, затем конвертировать и очистить
+domain-rag ingest                 # PDF → Markdown → оконная чистка
+domain-rag ingest --skip-clean    # только конвертация (без LLM-очистки)
+
+# 2. Чанкинг + индексация (Chroma + BM25)
 domain-rag index
 
-# Single question
-domain-rag query "В чем заключается основное экономическое преимущество электродиализа?"
+# 3. Вопрос
+domain-rag query "What sets the limiting current density at an ion-exchange membrane?"
 
-# RAGAS evaluation (runs RAG on every benchmark question)
+# 4. Оценка RAGAS на бенчмарке
 domain-rag evaluate --benchmark data/benchmark/qa_pairs.jsonl
 ```
 
-Or one shot:
+Полный прогон одной командой:
 
 ```bash
 domain-rag pipeline --question "Your test question"
 ```
 
-## Configuration
-
-Edit `config.yaml` or create `config.local.yaml` to override paths, models, and retrieval sizes:
-
-- `embeddings.model_id` — align with HybridChunker tokenizer
-- `retrieval.dense_k` / `bm25_k` / `hybrid_top_k`
-- `reranker.top_n` — chunks passed to the generator
-- `ollama.*` — base URL and model names
-
-## Project layout
+## Структура
 
 ```
 src/domain_rag/
-  ingestion/     # Docling convert, clean agent, VL captions
-  indexing/      # HybridChunker, Chroma, BM25 persistence
-  retrieval/     # RRF hybrid + cross-encoder rerank
-  graph/         # LangGraph modular RAG
-  evaluation/    # RAGAS runner
-  cli.py         # Typer commands
+  clients/      # удалённые сервисы: LLM (T-pro), эмбеддер, реранкер
+  ingestion/    # Docling-конвертация + оконная чистка
+  text/         # нормализация/стемминг для BM25
+  indexing/     # чанкинг по абзацам, Chroma + BM25
+  retrieval/    # гибрид RRF + удалённый реранк
+  graph/        # LangGraph (retrieve→grade→rewrite→generate)
+  evaluation/   # RAGAS
+  cli.py        # команды Typer
+docs/           # архитектурный план рефакторинга и план по коммитам
 ```
 
-## Notes
+## Заметки
 
-- **Cleaning** uses `qwen3:8b` plus rule-based stripping (references section, HTML spans, title-page heuristics).
-- **Images** are exported by Docling; each is sent to `qwen2.5-vl:7b` with document context and appended as markdown figure blocks.
-- **Hybrid retrieval** merges dense + BM25 rankings with reciprocal rank fusion, then reranks with a local cross-encoder before generation.
-- **Agentic loop**: if retrieved context is graded irrelevant, the query is rewritten and retrieval repeats once per graph edge (rewrite → retrieve).
+- **Очистка** режет документ на окна по границам абзацев (overlap — read-only контекст),
+  чинит артефакты PDF-майнинга и сохраняет структуру Markdown (заголовки/таблицы/списки).
+- **Чанкинг** ведёт стек заголовков → `section_title` / `section_path` в метаданных чанка;
+  таблицы и списки не дробятся, мелкие абзацы склеиваются, крупные режутся по предложениям.
+- **Стемминг** (английский Snowball) применяется ТОЛЬКО к BM25-полю; в Chroma и в генерацию
+  идёт исходный текст.
+- **Реранкер** удалённый; при недоступности эндпоинта поиск деградирует до порядка RRF.
 
-## Optional: faster ingest
+## Известные ограничения
 
-```bash
-domain-rag ingest --skip-images    # no VL calls
-domain-rag ingest --skip-clean     # rules only, copy markdown
-```
+- `evaluate` требует совместимых версий `ragas`/`langchain-community` (текущая пара даёт
+  ошибку импорта `ChatVertexAI`) и валидного бенчмарка под англоязычный корпус — текущий
+  `qa_pairs.jsonl` устарел (русский) и содержит невалидный JSON.
