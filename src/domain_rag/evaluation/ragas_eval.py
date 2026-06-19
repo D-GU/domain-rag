@@ -5,7 +5,6 @@ from pathlib import Path
 
 import pandas as pd
 from datasets import Dataset
-from langchain_ollama import ChatOllama
 from ragas import evaluate
 from ragas.embeddings import LangchainEmbeddingsWrapper
 from ragas.llms import LangchainLLMWrapper
@@ -16,9 +15,10 @@ from ragas.metrics import (
     faithfulness,
 )
 
+from domain_rag.clients.embeddings import get_embeddings
+from domain_rag.clients.llm import get_rag_llm
 from domain_rag.config import AppSettings
 from domain_rag.graph.agent import ask
-from domain_rag.indexing.embeddings import get_embedding_model
 
 METRIC_MAP = {
     "faithfulness": faithfulness,
@@ -29,12 +29,18 @@ METRIC_MAP = {
 
 
 def load_benchmark(path: Path) -> list[dict]:
+    """Поддерживает оба формата: JSON-массив (pretty-printed) и построчный JSONL."""
+    raw = path.read_text(encoding="utf-8").strip()
+    if not raw:
+        return []
+    if raw[0] == "[":
+        data = json.loads(raw)
+        return data if isinstance(data, list) else [data]
     rows: list[dict] = []
-    with path.open(encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if line:
-                rows.append(json.loads(line))
+    for line in raw.splitlines():
+        line = line.strip()
+        if line:
+            rows.append(json.loads(line))
     return rows
 
 
@@ -81,16 +87,8 @@ def run_ragas_evaluation(
 
     dataset = benchmark_to_ragas_dataset(rows, settings)
 
-    llm = LangchainLLMWrapper(
-        ChatOllama(
-            base_url=settings.ollama.base_url,
-            model=settings.ollama.llm_model,
-            temperature=0.0,
-        )
-    )
-    embeddings = LangchainEmbeddingsWrapper(
-        get_embedding_model(settings.embeddings.model_id)
-    )
+    llm = LangchainLLMWrapper(get_rag_llm(settings))
+    embeddings = LangchainEmbeddingsWrapper(get_embeddings(settings))
 
     metrics = [METRIC_MAP[m] for m in settings.evaluation.metrics if m in METRIC_MAP]
     if not metrics:
