@@ -5,26 +5,32 @@ description = "Modular agentic RAG with Docling, hybrid retrieval, and RAGAS eva
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
+    # Конвертация PDF/DOCX → Markdown
     "docling>=2.14.0",
     "docling-core[chunking]>=2.14.0",
+    # LangChain / оркестрация
     "langchain>=0.3.18",
     "langchain-community>=0.3.17",
     "langchain-chroma>=0.2.2",
-    "langchain-ollama>=0.3.0",
+    "langchain-openai>=0.2.0",
     "langgraph>=0.2.60",
+    # Векторное / разрежённое хранилище
     "chromadb>=0.6.3",
     "rank-bm25>=0.2.2",
-    "sentence-transformers>=3.4.0",
+    # Нормализация текста для BM25 (английский Snowball-стемминг) + подсчёт токенов
+    "PyStemmer>=2.2.0",
+    "tiktoken>=0.8.0",
+    # Оценка
     "ragas>=0.2.14,<0.4",
     "datasets>=3.2.0",
+    # Конфигурация / утилиты
     "pydantic-settings>=2.7.1",
+    "python-dotenv>=1.0.1",
     "pyyaml>=6.0.2",
     "typer>=0.15.1",
     "rich>=13.9.4",
     "httpx>=0.28.1",
     "pillow>=11.1.0",
-    "transformers>=4.48.0",
-    "torch>=2.5.0",
     "pandas>=2.2.3",
     "numpy>=2.2.0",
 ]
