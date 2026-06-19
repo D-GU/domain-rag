@@ -9,7 +9,6 @@ from domain_rag.graph.agent import ask
 from domain_rag.indexing.indexer import build_hybrid_index
 from domain_rag.ingestion.cleaner import clean_and_persist
 from domain_rag.ingestion.converter import ingest_raw_corpus
-from domain_rag.ingestion.image_captioner import enrich_markdown_with_image_captions
 
 app = typer.Typer(help="Domain RAG — modular pipeline with Docling, hybrid retrieval, RAGAS")
 console = Console()
@@ -17,10 +16,9 @@ console = Console()
 
 @app.command()
 def ingest(
-    skip_images: bool = typer.Option(False, help="Skip qwen2.5-vl image captioning"),
-    skip_clean: bool = typer.Option(False, help="Skip LLM document cleaning"),
+    skip_clean: bool = typer.Option(False, help="Skip LLM document cleaning (rules only)"),
 ):
-    """Convert PDF/DOCX → markdown, clean, caption images."""
+    """Convert PDF/DOCX → markdown, then window-clean each document."""
     settings = get_settings()
     records = ingest_raw_corpus(settings)
     if not records:
@@ -29,18 +27,6 @@ def ingest(
 
     for rec in records:
         console.print(f"Converted: {rec['document_id']}")
-        md_path = Path(rec["markdown_path"])
-
-        if not skip_images and rec.get("image_paths"):
-            enrich_markdown_with_image_captions(
-                md_path,
-                [Path(p) for p in rec["image_paths"]],
-                settings,
-                rec["document_id"],
-            )
-            console.print(f"  Captions: {len(rec['image_paths'])} images")
-
-        rec["markdown"] = md_path.read_text(encoding="utf-8")
         if skip_clean:
             out = settings.paths.processed / f"{rec['document_id']}.md"
             out.write_text(rec["markdown"], encoding="utf-8")

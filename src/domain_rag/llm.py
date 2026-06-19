@@ -12,8 +12,3 @@ def get_llm(settings: AppSettings):
     Совместимость: узлы графа и оценка импортируют get_llm до их рефакторинга (C12/C13).
     """
     return get_rag_llm(settings)
-
-
-def get_vision_llm(settings: AppSettings):
-    """Удалён вместе с image_captioner (C6): удалённый стек текстовый."""
-    raise NotImplementedError("vision отключён: удалённый стек текстовый")

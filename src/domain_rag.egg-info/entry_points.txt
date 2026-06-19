@@ -1,2 +1,0 @@
-[console_scripts]
-domain-rag = domain_rag.cli:app
