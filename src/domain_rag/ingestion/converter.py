@@ -5,7 +5,7 @@ from docling.datamodel.base_models import InputFormat
 from docling.datamodel.pipeline_options import PdfPipelineOptions
 from docling.document_converter import DocumentConverter, PdfFormatOption
 
-from src.domain_rag.config import AppSettings
+from domain_rag.config import AppSettings
 
 
 SUPPORTED_SUFFIXES = {".pdf", ".docx", ".doc"}

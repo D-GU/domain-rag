@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from langchain_ollama import ChatOllama
 
-from src.domain_rag.config import AppSettings
+from domain_rag.config import AppSettings
 
 
 def get_llm(settings: AppSettings) -> ChatOllama:

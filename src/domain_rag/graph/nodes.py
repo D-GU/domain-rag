@@ -4,10 +4,10 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 
-from src.domain_rag.config import AppSettings
-from src.domain_rag.graph.state import RAGState
-from src.domain_rag.llm import get_llm
-from src.domain_rag.retrieval.hybrid import hybrid_retrieve
+from domain_rag.config import AppSettings
+from domain_rag.graph.state import RAGState
+from domain_rag.llm import get_llm
+from domain_rag.retrieval.hybrid import hybrid_retrieve
 
 GENERATION_PROMPT = ChatPromptTemplate.from_messages(
     [

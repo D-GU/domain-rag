@@ -4,14 +4,14 @@ from functools import partial
 
 from langgraph.graph import END, StateGraph
 
-from src.domain_rag.config import AppSettings
-from src.domain_rag.graph.nodes import (
+from domain_rag.config import AppSettings
+from domain_rag.graph.nodes import (
     generate_node,
     grade_documents_node,
     retrieve_node,
     rewrite_query_node,
 )
-from src.domain_rag.graph.state import RAGState
+from domain_rag.graph.state import RAGState
 
 
 def _route_after_grade(state: RAGState) -> str:

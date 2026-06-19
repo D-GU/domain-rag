@@ -7,7 +7,7 @@ from docling.chunking import HybridChunker
 from docling.document_converter import DocumentConverter
 from transformers import AutoTokenizer
 
-from src.domain_rag.config import AppSettings
+from domain_rag.config import AppSettings
 
 
 @dataclass

@@ -4,9 +4,9 @@ from collections import defaultdict
 
 from langchain_core.documents import Document
 
-from src.domain_rag.config import AppSettings
-from src.domain_rag.indexing.indexer import HybridIndex, load_hybrid_index
-from src.domain_rag.retrieval.reranker import rerank
+from domain_rag.config import AppSettings
+from domain_rag.indexing.indexer import HybridIndex, load_hybrid_index
+from domain_rag.retrieval.reranker import rerank
 
 
 def _tokenize(text: str) -> list[str]:

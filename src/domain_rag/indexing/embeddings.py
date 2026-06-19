@@ -4,7 +4,7 @@ from functools import lru_cache
 
 from langchain_community.embeddings import HuggingFaceEmbeddings
 
-from src.domain_rag.config import AppSettings
+from domain_rag.config import AppSettings
 
 
 @lru_cache(maxsize=1)

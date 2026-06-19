@@ -5,8 +5,8 @@ from pathlib import Path
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
-from src.domain_rag.config import AppSettings
-from src.domain_rag.llm import get_llm
+from domain_rag.config import AppSettings
+from domain_rag.llm import get_llm
 
 CLEAN_SYSTEM_PROMPT = """You are a document-cleaning agent for a domain-specific RAG corpus.
 

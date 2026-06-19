@@ -4,12 +4,12 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
-from src.domain_rag.config import get_settings
-from src.domain_rag.graph.agent import ask
-from src.domain_rag.indexing.indexer import build_hybrid_index
-from src.domain_rag.ingestion.cleaner import clean_and_persist
-from src.domain_rag.ingestion.converter import ingest_raw_corpus
-from src.domain_rag.ingestion.image_captioner import enrich_markdown_with_image_captions
+from domain_rag.config import get_settings
+from domain_rag.graph.agent import ask
+from domain_rag.indexing.indexer import build_hybrid_index
+from domain_rag.ingestion.cleaner import clean_and_persist
+from domain_rag.ingestion.converter import ingest_raw_corpus
+from domain_rag.ingestion.image_captioner import enrich_markdown_with_image_captions
 
 app = typer.Typer(help="Domain RAG — modular pipeline with Docling, hybrid retrieval, RAGAS")
 console = Console()

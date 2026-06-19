@@ -8,9 +8,9 @@ from langchain_chroma import Chroma
 from langchain_core.documents import Document
 from rank_bm25 import BM25Okapi
 
-from src.domain_rag.config import AppSettings
-from src.domain_rag.indexing.chunker import ChunkRecord, chunk_processed_corpus
-from src.domain_rag.indexing.embeddings import get_embedding_model
+from domain_rag.config import AppSettings
+from domain_rag.indexing.chunker import ChunkRecord, chunk_processed_corpus
+from domain_rag.indexing.embeddings import get_embedding_model
 
 
 BM25_META_FILE = "corpus.json"

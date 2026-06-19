@@ -5,8 +5,8 @@ from pathlib import Path
 
 from langchain_core.messages import HumanMessage
 
-from src.domain_rag.config import AppSettings
-from src.domain_rag.llm import get_vision_llm
+from domain_rag.config import AppSettings
+from domain_rag.llm import get_vision_llm
 
 VISION_PROMPT = """This image is attached from a technical document in our RAG corpus.
 Describe it precisely for retrieval: chart axes/units, diagram labels, tables, equations visible,

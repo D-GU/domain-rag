@@ -16,9 +16,9 @@ from ragas.metrics import (
     faithfulness,
 )
 
-from src.domain_rag.config import AppSettings
-from src.domain_rag.graph.agent import ask
-from src.domain_rag.indexing.embeddings import get_embedding_model
+from domain_rag.config import AppSettings
+from domain_rag.graph.agent import ask
+from domain_rag.indexing.embeddings import get_embedding_model
 
 METRIC_MAP = {
     "faithfulness": faithfulness,
