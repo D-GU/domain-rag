@@ -2,8 +2,8 @@ import typer
 from rich.console import Console
 
 from domain_rag.config import get_settings
-from domain_rag.graph.agent import ask
 from domain_rag.indexing.indexer import build_hybrid_index
+from domain_rag.rag import answer_question
 from domain_rag.ingestion.cleaner import clean_and_persist
 from domain_rag.ingestion.converter import ingest_raw_corpus
 
@@ -44,12 +44,12 @@ def index():
 
 @app.command()
 def query(question: str):
-    """Run modular LangGraph RAG on a single question."""
+    """Run linear RAG (hybrid retrieve → rerank → generate) on a single question."""
     settings = get_settings()
-    result = ask(question, settings)
+    result = answer_question(question, settings)
     console.print("\n[bold]Answer[/bold]")
     console.print(result["answer"])
-    console.print("\n[dim]Retrieval grade:[/dim]", result.get("grade"))
+    console.print(f"\n[dim]Sources: {len(result['documents'])} chunks[/dim]")
 
 
 @app.command()
