@@ -1,21 +1,19 @@
 from __future__ import annotations
 
-from langchain_ollama import ChatOllama
-
+from domain_rag.clients.llm import get_cleaner_llm, get_rag_llm
 from domain_rag.config import AppSettings
 
-
-def get_llm(settings: AppSettings) -> ChatOllama:
-    return ChatOllama(
-        base_url=settings.ollama.base_url,
-        model=settings.ollama.llm_model,
-        temperature=settings.rag.temperature,
-    )
+__all__ = ["get_llm", "get_cleaner_llm", "get_rag_llm"]
 
 
-def get_vision_llm(settings: AppSettings) -> ChatOllama:
-    return ChatOllama(
-        base_url=settings.ollama.base_url,
-        model=settings.ollama.vision_model,
-        temperature=0.0,
-    )
+def get_llm(settings: AppSettings):
+    """Базовая LLM RAG-графа. Обёртка над clients.llm.get_rag_llm.
+
+    Совместимость: узлы графа и оценка импортируют get_llm до их рефакторинга (C12/C13).
+    """
+    return get_rag_llm(settings)
+
+
+def get_vision_llm(settings: AppSettings):
+    """Удалён вместе с image_captioner (C6): удалённый стек текстовый."""
+    raise NotImplementedError("vision отключён: удалённый стек текстовый")
