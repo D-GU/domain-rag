@@ -39,7 +39,7 @@ def ingest(
 
 @app.command()
 def index():
-    """Chunk processed markdown (HybridChunker) and build Chroma + BM25 indexes."""
+    """Chunk processed markdown (paragraph + metadata) and build Chroma + BM25 indexes."""
     settings = get_settings()
     idx = build_hybrid_index(settings)
     console.print(f"[green]Indexed {idx.size} chunks.[/green]")
