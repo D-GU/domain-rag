@@ -7,10 +7,7 @@ from langchain_core.documents import Document
 from domain_rag.config import AppSettings
 from domain_rag.indexing.indexer import HybridIndex, load_hybrid_index
 from domain_rag.retrieval.reranker import rerank
-
-
-def _tokenize(text: str) -> list[str]:
-    return text.lower().split()
+from domain_rag.text.normalize import normalize_for_bm25
 
 
 def reciprocal_rank_fusion(
@@ -42,7 +39,7 @@ def dense_search(index: HybridIndex, query: str, k: int) -> list[dict]:
 
 
 def bm25_search(index: HybridIndex, query: str, k: int) -> list[dict]:
-    tokens = _tokenize(query)
+    tokens = normalize_for_bm25(query)
     scores = index.bm25.get_scores(tokens)
     ranked_idx = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:k]
     results: list[dict] = []
