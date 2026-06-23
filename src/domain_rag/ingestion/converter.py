@@ -3,7 +3,13 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from docling.document_converter import DocumentConverter
+from docling.datamodel.base_models import InputFormat
+from docling.datamodel.pipeline_options import (
+    AcceleratorDevice,
+    AcceleratorOptions,
+    PdfPipelineOptions,
+)
+from docling.document_converter import DocumentConverter, PdfFormatOption
 
 from domain_rag.config import AppSettings
 
@@ -11,8 +17,14 @@ SUPPORTED_SUFFIXES = {".pdf", ".docx", ".doc"}
 
 
 def _build_converter() -> DocumentConverter:
-    """Дефолтный конвертер Docling (OCR сканов включается автоматически)."""
-    return DocumentConverter()
+    """Конвертер Docling на CPU (MPS на Apple Silicon ломается на float64 в layout-модели)."""
+    pipeline_options = PdfPipelineOptions()
+    pipeline_options.accelerator_options = AcceleratorOptions(device=AcceleratorDevice.CPU)
+    return DocumentConverter(
+        format_options={
+            InputFormat.PDF: PdfFormatOption(pipeline_options=pipeline_options),
+        }
+    )
 
 
 def convert_document_to_markdown(source: Path, output_md: Path) -> str:
