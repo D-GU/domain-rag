@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import typer
 from rich.console import Console
 
@@ -66,6 +68,30 @@ def index():
     settings = get_settings()
     idx = build_hybrid_index(settings)
     console.print(f"[green]Indexed {idx.size} chunks.[/green]")
+
+
+@app.command()
+def chunks(
+    output: Path = typer.Option(Path("data/chunks.html"), help="Путь к HTML-просмотрщику"),
+    open_browser: bool = typer.Option(False, "--open", help="Открыть в браузере после генерации"),
+):
+    """Сгенерировать автономный HTML-просмотрщик всех чанков (поиск + фильтры)."""
+    from domain_rag.indexing.chunker import chunk_processed_corpus
+    from domain_rag.viewer import build_chunks_html
+
+    settings = get_settings()
+    recs = chunk_processed_corpus(settings)
+    if not recs:
+        console.print("[yellow]Нет чанков. Сначала выполни ingest (data/processed пуст).[/yellow]")
+        raise typer.Exit(1)
+
+    out = output if output.is_absolute() else settings.root / output
+    path = build_chunks_html(recs, out)
+    console.print(f"[green]{len(recs)} чанков →[/green] {path}")
+    if open_browser:
+        import webbrowser
+
+        webbrowser.open(path.as_uri())
 
 
 @app.command()

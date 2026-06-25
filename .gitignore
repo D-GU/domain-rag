@@ -15,6 +15,7 @@ data/images/*
 !data/images/.gitkeep
 data/chroma/
 data/bm25/
+data/*.html
 *.pkl
 .DS_Store
 .ragas_cache/
